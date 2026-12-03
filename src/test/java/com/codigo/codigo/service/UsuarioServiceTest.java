@@ -26,7 +26,7 @@ class UsuarioServiceTest {
 
     @BeforeEach
     void setUp() {
-        usuarioService = new UsuarioService(usuarioRepository);
+        usuarioService = new UsuarioService(usuarioRepository, null);
     }
 
     // happy path

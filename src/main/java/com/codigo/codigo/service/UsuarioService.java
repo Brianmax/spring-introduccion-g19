@@ -1,11 +1,13 @@
 package com.codigo.codigo.service;
 
+import com.codigo.codigo.dto.ReniecResponse;
 import com.codigo.codigo.dto.UsuarioRequest;
 import com.codigo.codigo.dto.UsuarioResponse;
 import com.codigo.codigo.entity.UsuarioEntity;
 import com.codigo.codigo.exception.DuplicateResourceException;
 import com.codigo.codigo.reniec.ReniecClient;
 import com.codigo.codigo.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.FieldError;
 
@@ -14,6 +16,8 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final ReniecClient reniecClient;
+//    @Value("${token}")
+    private String token = "sk_22613.zWJnT7OQq2pZ0uK0WzZ3bWlFmZggfQiM";
 
     // Inyección por constructor: Spring nos entrega el repositorio ya creado.
     public UsuarioService(UsuarioRepository usuarioRepository, ReniecClient reniecClient) {
@@ -24,6 +28,8 @@ public class UsuarioService {
     public UsuarioResponse saveUsuario(UsuarioRequest usuarioRequest) {
         String username = usuarioRequest.getUsername().trim();
         String email = usuarioRequest.getEmail().trim().toLowerCase();
+        ReniecResponse reniecResponse = reniecClient.buscarPersona(usuarioRequest.getDni(), token);
+
         if (usuarioRepository.existsByUsername(username)) {
             System.out.println("El username ya existe");
             FieldError fieldError = new FieldError(
@@ -44,8 +50,8 @@ public class UsuarioService {
 //        String emailRequest = usuarioRequest.getEmail();
 //        usuarioRequest.setEmail(emailRequest.replace("@", "@ "));
         usuarioEntity.setEmail(email);
-//        usuarioEntity.setNombre(usuarioRequest.getNombre().trim());
-//        usuarioEntity.setApellido(usuarioRequest.getApellido().trim());
+        usuarioEntity.setNombre(reniecResponse.getFirstName());
+        usuarioEntity.setApellido(reniecResponse.getFirstLastName());
         usuarioEntity.setEdad(usuarioRequest.getEdad());
         usuarioEntity.setPassword(usuarioRequest.getPassword());
 
